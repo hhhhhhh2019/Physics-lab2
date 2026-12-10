@@ -1,0 +1,80 @@
+\documentclass{beamer}
+
+\usepackage{fontspec}
+\usepackage[English, Russian]{babel}
+
+\setmainfont{Adwaita Sans}
+\setsansfont{Adwaita Sans}
+\setmonofont{Adwaita Mono}
+
+\title{Почему теплоёмкость газа зависит от условий нагрева}
+\author{Галов Алексей \and Авилова Арина}
+\institute{Университет ИТМО}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage{}
+\end{frame}
+
+\begin{frame}
+  Будет ли газ в жестко фиксированном контейнере и в контейнере с перемещаемой стенкой нагреваться одинаково?
+
+  \begin{itemize}
+  \item Изохорный процесс $\Delta{V} = 0$\\
+    Вся дошедшая до газа энергия нагревателя переходит в изменение внутренней энергии
+  \item Изобарный процесс $\Delta{p} = 0$\\
+    Газ выполняет некоторую работу по перемещению поршня -> изменение внутренней энергии меньше дошедшей энергии от нагревателя
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  Мы хотим посчитать как меняется температура в обоих случаях.
+  Что у нас есть:
+  \begin{itemize}
+  \item $\nu$ - кол-во идеального газа
+  \item $C_a$ - теплоемкость прибора [Дж/К]
+  \item $P(t)$ - мощность, передаваемая нагревателем
+  \item $T_a$ - температура окружающей среды
+  \item $K(T - T_a)$ - потери в среду
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  Случай $\Delta V = 0$
+  \begin{gather*}
+    \delta Q = P - K(T - T_a)
+    \\
+    E_{\text{sys}} = C_{\text{sys}} T_v = (C_a + \nu C_v) T_v
+    \\
+    \delta E_{\text{sys}} = P - K(T_v - T_a) = (C_a + \nu C_v) \dot{T}_v
+  \end{gather*}
+  то есть решать мы будем
+  \\
+  $P - K(T_v - T_a) = (C_a + \nu C_v) \dot{T}_v$
+\end{frame}
+
+\begin{frame}
+  Случай $\Delta p = 0$
+  \begin{gather*}
+    \delta Q = P - K(T - T_a) - \delta W
+    \\
+    \delta W = p_0 \delta V
+    \\
+    p_0 \delta V = \nu R \delta T_p
+    \Rightarrow
+    \delta V = \frac{\nu R \delta T_p}{p_0}
+    \\
+    E_{\text{sys}} = C_{\text{sys}} T_v = (C_a + \nu C_v) T_p
+    \\
+    \delta E_{\text{sys}} = P - K(T_v - T_p) - \nu R \dot{T}_p = (C_a + \nu C_v) \dot{T}_p
+  \end{gather*}
+  а тут мы будем решать
+  \\
+  $P - K(T_v - T_p) = (C_a + \nu C_p) \dot{T}_p$
+  \\
+  $C_p = C_v + R$
+\end{frame}
+
+\end{document}
