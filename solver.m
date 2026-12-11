@@ -57,7 +57,10 @@ end
 
 dt = 2
 [tV, TV_expl] = run_euler_expl(T0, Ta, K, Ca, Cv, nu, dt);
-[tV, TV_impl] = run_euler_impl(T0, Ta, K, Ca, Cv, nu, dt);
+[ ~, TV_impl] = run_euler_impl(T0, Ta, K, Ca, Cv, nu, dt);
+
+[tp, Tp_expl] = run_euler_expl(T0, Ta, K, Ca, Cp, nu, dt);
+[ ~, Tp_impl] = run_euler_impl(T0, Ta, K, Ca, Cp, nu, dt);
 
 
 w = 12;
@@ -69,6 +72,8 @@ hold on;
 grid on;
 plot(tV, TV_expl, 'r');
 plot(tV, TV_impl, 'b');
-legend({"Явный Эйлер", "Неявный Эйлер"}, "FontName", font, "FontSize", 8, "location", "northeast");
+plot(tp, Tp_expl, 'r--');
+plot(tp, Tp_impl, 'b--');
+legend({"Изохора Явный Эйлер", "Изохора Неявный Эйлер", "Изобара Явный Эйлер", "Изобара Неявный Эйлер"}, "FontName", font, "FontSize", 8, "location", "northeast");
 set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
 print(fig, "figs/isohoric.pdf", "-dpdf");
