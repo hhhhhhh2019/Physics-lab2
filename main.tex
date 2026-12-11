@@ -77,4 +77,30 @@
   $C_p = C_v + R$
 \end{frame}
 
+\begin{frame}{Явный Эйлер}
+  тут все предельно просто
+
+  $f(x + dx) \approx f(x) + \Delta x * f'(x)$
+
+  $f(0)$ и $f'(0)$ нам даны, осталось только посчитать
+
+  то есть мы делаем
+  $T_{n+1} = T_n + \Delta t * T'(t_n, T_n)$
+\end{frame}
+
+\begin{frame}{Неявный Эйлер}
+  тут все несколько забавнее
+  \begin{gather*}
+    T_{n+1} = T_n + \Delta t T'(t_{n+1}, T_{n+1})
+    \\
+    T_{n+1} = T_n + \Delta t \frac{P - K(T_{n+1} - T_a)}{C_a + \nu C_v}
+    \\
+    T_{n+1} = T_n + \frac{\Delta t P}{C_a + \nu C_v} - \frac{\Delta t K T_{n+1}}{C_a + \nu C_v} + \frac{\Delta t K T_a}{C_a + \nu C_v}
+    \\
+    T_{n+1} (1 + \frac{\Delta t K}{C_a + \nu C_v}) = T_n + \frac{\Delta t (P + K T_a)}{C_a + \nu C_v}
+    \\
+    T_{n+1} = \frac{T_n + \frac{\Delta t (P + K T_a)}{C_a + \nu C_v}}{1 + \frac{\Delta t K}{C_a + \nu C_v}}
+  \end{gather*}
+\end{frame}
+
 \end{document}
