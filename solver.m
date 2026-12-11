@@ -1,49 +1,64 @@
+clear; clc; close all;
+
 R = 8.31446261815324
 
+%% Условия
+
 nu = 0.1 %% моль
-C_v = 5*R/2
-C_a = 2 %% Дж/К
+Cv = 2.5*R
+Cp = Cv+R
+Ca = 2 %% Дж/К
 K = 0.05 %% Вт/К
 
-T_a = T_0 = 300 %% К
-p_0 = 10^5 % Па
-V_0 = nu * R * T_a / p_0
+T0 = 300
+Ta = 300 %% К
+p0 = 1e5 % Па
+V0 = nu*R*Ta/p0
 
-function P = P(t)
-  P = zeros(size(t));
 
-  c1 = t < 60;
-  c2 = t >= 60;
+%% Решатели
 
-  P(c1) = 2;
-  P(c2) = 0;
+function [t, T] = euler_expl(rhs, T0, t0, t1, dt)
+  t = t0:dt:t1;
+  T = zeros(size(t));
+  T(1) = T0;
+
+  for n = 1:length(t)-1
+    T(n+1) = T(n) + dt * rhs(t(n), T(n));
+  end
+end
+
+function [t, T] = euler_impl(rhs, T0, t0, t1, dt)
+  t = t0:dt:t1;
+  T = zeros(size(t));
+  T(1) = T0;
+
+  for n = 1:length(t)-1
+    T(n+1) = rhs(t(n+1), T(n), dt);
+  end
 end
 
 
-%% Временная шкала
-t0 = 0; % с
-dt = 1;
-tend = 300;% с
 
-t = t0:dt:tend;
-N = length(t);
-
-
-%% Уравнения
-
-T_prime = @(t, T) (P(t) - K*(T - T_a))/(C_a + nu*C_v)
-
-T_expl = zeros(1, N);
-T_expl(1) = T_0;
-
-T_impl = zeros(1, N);
-T_impl(1) = T_0;
-
-
-for n = 1:N-1
-  T_expl(n+1) = T_expl(n) + dt * T_prime(t(n), T_expl(n));
-  T_impl(n+1) = (T_impl(n) + dt*(P(t(n+1)) + K*T_a)/(C_a + nu*C_v)) / (1 + (dt * K) / (C_a + nu*C_v));
+function [t, T] = run_euler_expl(T0, Ta, K, Ca, C, nu, dt)
+  [t1, T1] = euler_expl(@(t, T) (2 - K*(T - Ta))/(Ca + nu*C), T0,       0,  60, dt);
+  [t2, T2] = euler_expl(@(t, T) (0 - K*(T - Ta))/(Ca + nu*C), T1(end), 60, 300, dt)
+  t = [t1, t2(2:end)]; T = [T1, T2(2:end)];
 end
+
+function [t, T] = run_euler_impl(T0, Ta, K, Ca, C, nu, dt)
+  [t1, T1] = euler_impl(@(t, T, dt) (T + dt*(2+K*Ta)/(Ca+nu*C))/(1 + dt*K/(Ca+nu*C)), T0,       0,  60, dt);
+  [t2, T2] = euler_impl(@(t, T, dt) (T + dt*(0+K*Ta)/(Ca+nu*C))/(1 + dt*K/(Ca+nu*C)), T1(end), 60, 300, dt)
+  t = [t1, t2(2:end)]; T = [T1, T2(2:end)];
+end
+
+
+%% Решения
+
+dt = 2
+[tV, TV_expl] = run_euler_expl(T0, Ta, K, Ca, Cv, nu, dt);
+[tV, TV_impl] = run_euler_impl(T0, Ta, K, Ca, Cv, nu, dt);
+
 
 w = 12;
 h = 7.5;
@@ -52,8 +67,8 @@ font = "Adwaita Sans";
 fig = figure("visible", "off", "units", "centimeters", "position", [0, 0, w, h]);
 hold on;
 grid on;
-plot(t, T_expl, 'r');
-plot(t, T_impl, 'b');
+plot(tV, TV_expl, 'r');
+plot(tV, TV_impl, 'b');
 legend({"Явный Эйлер", "Неявный Эйлер"}, "FontName", font, "FontSize", 8, "location", "northeast");
 set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
 print(fig, "figs/isohoric.pdf", "-dpdf");
