@@ -1,4 +1,4 @@
-R = 8.31446261815324 
+R = 8.31446261815324
 
 nu = 0.1 %% моль
 C_v = 5*R/2
@@ -45,9 +45,15 @@ for n = 1:N-1
   T_impl(n+1) = (T_impl(n) + dt*(P(t(n+1)) + K*T_a)/(C_a + nu*C_v)) / (1 + (dt * K) / (C_a + nu*C_v));
 end
 
-figure;
+w = 12;
+h = 7.5;
+font = "Adwaita Sans";
+
+fig = figure("visible", "off", "units", "centimeters", "position", [0, 0, w, h]);
 hold on;
 grid on;
 plot(t, T_expl, 'r');
 plot(t, T_impl, 'b');
-drawnow;
+legend({"Явный Эйлер", "Неявный Эйлер"}, "FontName", font, "FontSize", 8, "location", "northeast");
+set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
+print(fig, "figs/isohoric.pdf", "-dpdf");
