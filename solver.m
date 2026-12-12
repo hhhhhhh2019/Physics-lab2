@@ -102,12 +102,12 @@ hold on;
 grid on;
 plot(tV, TV_expl, 'r');
 plot(tV, TV_impl, 'b');
+plot(tV_rk4, TV_rk4, 'k');
 plot(tp, Tp_expl, 'r--');
 plot(tp, Tp_impl, 'b--');
-plot(tV_rk4, TV_rk4, 'k');
 plot(tp_rk4, Tp_rk4, 'k--');
 
-legend({"Изохора Явный Эйлер", "Изохора Неявный Эйлер", "Изобара Явный Эйлер", "Изобара Неявный Эйлер", "Изохора RK4", "Изобара RK4"}, "FontName", font, "FontSize", 8, "location", "northeast");
+legend({"Изохора Явный Эйлер", "Изохора Неявный Эйлер", "Изохора RK4", "Изобара Явный Эйлер", "Изобара Неявный Эйлер", "Изобара RK4"}, "FontName", font, "FontSize", 8, "location", "northeast");
 set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
 print(fig, "figs/isohoric.pdf", "-dpdf");
 %%drawnow;
