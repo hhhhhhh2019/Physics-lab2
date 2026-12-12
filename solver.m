@@ -38,7 +38,26 @@ function [t, T] = euler_impl(rhs, T0, t0, t1, dt)
   end
 end
 
+function [t, T] = rk4(rhs, T0, t0, t1, dt)
+  t = t0:dt:t1;
+  if t(end) < t1
+    t = [t, t1];
+  endif
 
+  T = zeros(size(t));
+  T(1) = T0;
+
+  for n = 1:length(t)-1
+    h = t(n+1) - t(n);
+
+    k1 = rhs(t(n), T(n));
+    k2 = rhs(t(n) + h/2, T(n) + h*k1/2);
+    k3 = rhs(t(n) + h/2, T(n) + h*k2/2);
+    k4 = rhs(t(n+1), T(n) + h*k3);
+
+    T(n+1) = T(n) + h*(k1 + 2*k2 + 2*k3 + k4)/6;
+  endfor
+ end
 
 function [t, T] = run_euler_expl(T0, Ta, K, Ca, C, nu, dt)
   [t1, T1] = euler_expl(@(t, T) (2 - K*(T - Ta))/(Ca + nu*C), T0,       0,  60, dt);
@@ -52,6 +71,15 @@ function [t, T] = run_euler_impl(T0, Ta, K, Ca, C, nu, dt)
   t = [t1, t2(2:end)]; T = [T1, T2(2:end)];
 end
 
+function [t, T] = run_rk4(T0, Ta, K, Ca, C, nu, dt)
+  C_eff = Ca + nu*C;
+
+  [t1, T1] = rk4(@(t, T)(2 - K*(T-Ta))/C_eff, T0, 0, 60, dt);
+  [t2, T2] = rk4(@(t, T)(0 - K*(T-Ta))/C_eff, T1(end), 60, 300, dt);
+
+  t = [t1, t2(2:end)];
+  T = [T1, T2(2:end)];
+ end
 
 %% Решения
 
@@ -62,18 +90,24 @@ dt = 2
 [tp, Tp_expl] = run_euler_expl(T0, Ta, K, Ca, Cp, nu, dt);
 [ ~, Tp_impl] = run_euler_impl(T0, Ta, K, Ca, Cp, nu, dt);
 
+[tV_rk4, TV_rk4] = run_rk4(T0, Ta, K, Ca, Cv, nu, dt);
+[tp_rk4, Tp_rk4] = run_rk4(T0, Ta, K, Ca, Cp, nu, dt);
 
 w = 12;
 h = 7.5;
 font = "Adwaita Sans";
 
-fig = figure("visible", "off", "units", "centimeters", "position", [0, 0, w, h]);
+fig = figure("visible", "on", "units", "centimeters", "position", [0, 0, w, h]);
 hold on;
 grid on;
 plot(tV, TV_expl, 'r');
 plot(tV, TV_impl, 'b');
 plot(tp, Tp_expl, 'r--');
 plot(tp, Tp_impl, 'b--');
-legend({"Изохора Явный Эйлер", "Изохора Неявный Эйлер", "Изобара Явный Эйлер", "Изобара Неявный Эйлер"}, "FontName", font, "FontSize", 8, "location", "northeast");
+plot(tV_rk4, TV_rk4, 'k');
+plot(tp_rk4, Tp_rk4, 'k--');
+
+legend({"Изохора Явный Эйлер", "Изохора Неявный Эйлер", "Изобара Явный Эйлер", "Изобара Неявный Эйлер", "Изохора RK4", "Изобара RK4"}, "FontName", font, "FontSize", 8, "location", "northeast");
 set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
 print(fig, "figs/isohoric.pdf", "-dpdf");
+%%drawnow;
