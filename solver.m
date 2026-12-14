@@ -57,7 +57,7 @@ function [t, T] = rk4(rhs, T0, t0, t1, dt)
 
     T(n+1) = T(n) + h*(k1 + 2*k2 + 2*k3 + k4)/6;
   endfor
- end
+end
 
 function [t, T] = run_euler_expl(T0, Ta, K, Ca, C, nu, dt)
   [t1, T1] = euler_expl(@(t, T) (2 - K*(T - Ta))/(Ca + nu*C), T0,       0,  60, dt);
@@ -99,49 +99,49 @@ function [t, T] = run_analitic(T0, Ta, K, Ca, Cp, nu, dt)
   T = [T1, T2(2:end)];
 end
 
- %% квадратуры для баланса энергии
- function balance = energy_balance(t, T, Ta, K, Ca, Cv, nu, R, isobaric)
-   Q_in = zeros(size(t));
-   Q_loss = zeros(size(t));
-   W = zeros(size(t));
+%% квадратуры для баланса энергии
+function balance = energy_balance(t, T, Ta, K, Ca, Cv, nu, R, isobaric)
+  Q_in = zeros(size(t));
+  Q_loss = zeros(size(t));
+  W = zeros(size(t));
 
-   for n = 1:length(t)-1
-     h = t(n+1) - t(n);
+  for n = 1:length(t)-1
+    h = t(n+1) - t(n);
 
-     heating_time = max(0, min(t(n+1), 60) - t(n));
-     Q_in(n+1) = Q_in(n) + 2*heating_time;
+    heating_time = max(0, min(t(n+1), 60) - t(n));
+    Q_in(n+1) = Q_in(n) + 2*heating_time;
 
-     T_avg = (T(n) + T(n+1))/2;
-     Q_loss(n+1) = Q_loss(n) + K*(T_avg - Ta)*h;
+    T_avg = (T(n) + T(n+1))/2;
+    Q_loss(n+1) = Q_loss(n) + K*(T_avg - Ta)*h;
 
-     W(n+1) = W(n);
-     if isobaric
-       W(n+1) = W(n) + nu*R*(T(n+1) - T(n));
-     endif
-   endfor
+    W(n+1) = W(n);
+    if isobaric
+      W(n+1) = W(n) + nu*R*(T(n+1) - T(n));
+    endif
+  endfor
 
-   dU = (Ca + nu*Cv)*(T-T(1));
-   balance_error = Q_in - Q_loss - W - dU;
+  dU = (Ca + nu*Cv)*(T-T(1));
+  balance_error = Q_in - Q_loss - W - dU;
 
-   balance = [t(:), Q_in(:), Q_loss(:), W(:), dU(:), balance_error(:)];
- endfunction
+  balance = [t(:), Q_in(:), Q_loss(:), W(:), dU(:), balance_error(:)];
+endfunction
 %% Решения
 
-dt = 2
+dt = 6
 [tV, TV_expl] = run_euler_expl(T0, Ta, K, Ca, Cv, nu, dt);
 [ ~, TV_impl] = run_euler_impl(T0, Ta, K, Ca, Cv, nu, dt);
 
 [tp, Tp_expl] = run_euler_expl(T0, Ta, K, Ca, Cp, nu, dt);
 [ ~, Tp_impl] = run_euler_impl(T0, Ta, K, Ca, Cp, nu, dt);
 
-[tV_rk4, TV_rk4] = run_rk4(T0, Ta, K, Ca, Cv, nu, dt);
-[tp_rk4, Tp_rk4] = run_rk4(T0, Ta, K, Ca, Cp, nu, dt);
+[~, TV_rk4] = run_rk4(T0, Ta, K, Ca, Cv, nu, dt);
+[~, Tp_rk4] = run_rk4(T0, Ta, K, Ca, Cp, nu, dt);
 
 [~, TV_analitic] = run_analitic(T0, Ta, K, Ca, Cv, nu, dt);
 [~, Tp_analitic] = run_analitic(T0, Ta, K, Ca, Cp, nu, dt);
 
-balance_v = energy_balance(tV_rk4, TV_rk4, Ta, K, Ca, Cv, nu, R, false); %% поршень закреплен
-balance_p = energy_balance(tp_rk4, Tp_rk4, Ta, K, Ca, Cv, nu, R, true); %% поршень свободный
+balance_v = energy_balance(tV, TV_rk4, Ta, K, Ca, Cv, nu, R, false); %% поршень закреплен
+balance_p = energy_balance(tp, Tp_rk4, Ta, K, Ca, Cv, nu, R, true); %% поршень свободный
 
 w = 12;
 h = 7.5;
@@ -180,3 +180,8 @@ ylabel("Работа газа, Дж");
 legend("Изохора", "Изобара", "location", "northeast");
 set(fig_energy, "PaperUnits", "centimeters", "PaperSize", [12, 12], "PaperPosition", [0, 0, 12, 12]);
 print(fig_energy, "figs/energy_balance.pdf", "-dpdf");
+
+printf("\n");
+printf("Ошибка явного эйлера: %f %f\n", sumsq(TV_expl - TV_analitic), sumsq(Tp_expl - Tp_analitic));
+printf("Ошибка неявного эйлера: %f %f\n", sumsq(TV_impl - TV_analitic), sumsq(Tp_impl - Tp_analitic));
+printf("Ошибка rk4: %f %f\n", sumsq(TV_rk4 - TV_analitic), sumsq(Tp_rk4 - Tp_analitic));

@@ -2,6 +2,7 @@
 
 \usepackage{fontspec}
 \usepackage[English, Russian]{babel}
+\usepackage{booktabs}
 
 \setmainfont{Adwaita Sans}
 \setsansfont{Adwaita Sans}
@@ -101,6 +102,34 @@
     \\
     T_{n+1} = \frac{T_n + \frac{\Delta t (P + K T_a)}{C_a + \nu C_v}}{1 + \frac{\Delta t K}{C_a + \nu C_v}}
   \end{gather*}
+\end{frame}
+
+\begin{frame}{Изохорный процесс. RK4}
+  Тут Арина что-то напишет
+\end{frame}
+
+\begin{frame}{Результаты}
+  \begin{figure}
+    \centering
+    \includegraphics{figs/isohoric.pdf}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Точность методов}
+  Ошибка считалась как $\sum{(x_i - T_i)^2}$, где $T_i$ - температура, посчитанная аналитически.
+  \\
+  $dt = 6$
+
+  \begin{center}
+    \begin{tabular}{l c c c}
+      \toprule
+      & \textbf{Явный Эйлер} & \textbf{Неявный Эйлер} & \textbf{RK4} \\
+      \midrule
+      Изохора & 2.589875 & 2.234209 & $\sim0$ \\
+      Изобара & 1.539257 & 1.356372 & $\sim0$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
 \end{frame}
 
 \end{document}
