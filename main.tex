@@ -42,8 +42,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}
-  Случай $\Delta V = 0$
+\begin{frame}{Случай $\Delta V = 0$}
   \begin{gather*}
     \delta Q = P - K(T - T_a)
     \\
@@ -53,11 +52,10 @@
   \end{gather*}
   то есть решать мы будем
   \\
-  $P - K(T_v - T_a) = (C_a + \nu C_v) \dot{T}_v$
+  \[dot{T}_v = \frac{C_a + \nu C_v}{P - K(T_v - T_a)}\]
 \end{frame}
 
-\begin{frame}
-  Случай $\Delta p = 0$
+\begin{frame}{Случай $\Delta p = 0$}
   \begin{gather*}
     \delta Q = P - K(T - T_a) - \delta W
     \\
@@ -73,9 +71,9 @@
   \end{gather*}
   а тут мы будем решать
   \\
-  $P - K(T_v - T_p) = (C_a + \nu C_p) \dot{T}_p$
-  \\
-  $C_p = C_v + R$
+  \[
+  \dot{T}_p = \frac{C_a + \nu C_p}{P - K(T_v - T_p)}, C_p = C_v + R
+  \]
 \end{frame}
 
 \begin{frame}{Изохорный процесс. Явный Эйлер}
