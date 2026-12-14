@@ -79,7 +79,25 @@ function [t, T] = run_rk4(T0, Ta, K, Ca, C, nu, dt)
 
   t = [t1, t2(2:end)];
   T = [T1, T2(2:end)];
- end
+end
+
+function [t, T] = run_analitic(T0, Ta, K, Ca, Cp, nu, dt)
+  t1 = 0:dt:60;
+  t2 = 60:dt:300;
+
+  C = Ca + nu * Cp;
+  alpha = -K / C;
+
+  T_eq1 = Ta + 2 / K;
+  T60 = T_eq1 + (T0 - T_eq1) * exp(alpha * 60);
+
+  T1 = T_eq1 + (T0 - T_eq1) * exp(alpha * t1);
+
+  T2 = Ta + (T60 - Ta) * exp(alpha * (t2 - 60));
+
+  t = [t1, t2(2:end)];
+  T = [T1, T2(2:end)];
+end
 
 %% Решения
 
@@ -90,8 +108,11 @@ dt = 2
 [tp, Tp_expl] = run_euler_expl(T0, Ta, K, Ca, Cp, nu, dt);
 [ ~, Tp_impl] = run_euler_impl(T0, Ta, K, Ca, Cp, nu, dt);
 
-[tV_rk4, TV_rk4] = run_rk4(T0, Ta, K, Ca, Cv, nu, dt);
-[tp_rk4, Tp_rk4] = run_rk4(T0, Ta, K, Ca, Cp, nu, dt);
+[~, TV_rk4] = run_rk4(T0, Ta, K, Ca, Cv, nu, dt);
+[~, Tp_rk4] = run_rk4(T0, Ta, K, Ca, Cp, nu, dt);
+
+[~, TV_analitic] = run_analitic(T0, Ta, K, Ca, Cv, nu, dt);
+[~, Tp_analitic] = run_analitic(T0, Ta, K, Ca, Cp, nu, dt);
 
 w = 12;
 h = 7.5;
@@ -102,12 +123,13 @@ hold on;
 grid on;
 plot(tV, TV_expl, 'r');
 plot(tV, TV_impl, 'b');
-plot(tV_rk4, TV_rk4, 'k');
+plot(tV, TV_rk4, 'k');
+plot(tV, TV_analitic, 'g');
 plot(tp, Tp_expl, 'r--');
 plot(tp, Tp_impl, 'b--');
-plot(tp_rk4, Tp_rk4, 'k--');
+plot(tp, Tp_rk4, 'k--');
+plot(tp, Tp_analitic, 'g--');
 
-legend({"Изохора Явный Эйлер", "Изохора Неявный Эйлер", "Изохора RK4", "Изобара Явный Эйлер", "Изобара Неявный Эйлер", "Изобара RK4"}, "FontName", font, "FontSize", 8, "location", "northeast");
+legend({"Изохора Явный Эйлер", "Изохора Неявный Эйлер", "Изохора RK4", "Изохора Аналитическая", "Изобара Явный Эйлер", "Изобара Неявный Эйлер", "Изобара RK4", "Изобара Аналитическая"}, "FontName", font, "FontSize", 8, "location", "northeast");
 set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
 print(fig, "figs/isohoric.pdf", "-dpdf");
-%%drawnow;
