@@ -107,7 +107,7 @@
     \begin{gather*}
         k_1 = \dot{T}(t_n, T_n), \qquad
         k_2 = \dot{T}\left(t_n + \frac{\Delta t}{2}, T_n + \frac{\Delta t}{2}k_1\right),\\
-        k_3 = \dot{T}\left(t_n + \frac{\Delta t}{2}, T_n + \frac{\Delta T}{2}k_2\right), \qquad
+        k_3 = \dot{T}\left(t_n + \frac{\Delta t}{2}, T_n + \frac{\Delta t}{2}k_2\right), \qquad
         k_4 = \dot{T}(t_n + \Delta t, T_n + \Delta t k_3), \\
         T_{n+1} = T_n + \frac{\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4)
     \end{gather*}
@@ -141,7 +141,7 @@
   Считаем, сколько энергии подал нагреватель, сколько тепло ушло в комнату и какую работу совершил газ. Складываем вклады по шагам.
   \begin{gather*}
       \Delta Q_{\text{нагр}} = P \Delta t, \qquad
-      \Delta Q_{\text{пот}}\approx Kh\left(\frac{T_n + T_{n+1}}{2} - T_a\right), \\
+      \Delta Q_{\text{пот}}\approx K\Delta t \left(\frac{T_n + T_{n+1}}{2} - T_a\right), \\
       \Delta W = 0 \quad \text{при } V = \mathrm{const}, \qquad \\
       \Delta W = \nu R(T_{n+1} - T_n) \quad \text {при } p = \mathrm{const}
   \end{gather*}
